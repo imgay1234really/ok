@@ -148,11 +148,11 @@
         id="endpointInput"
         type="url"
         spellcheck="false"
-        value="https://noname-b4d5d-default-rtdb.asia-southeast1.firebasedatabase.app/led.json"
+        value="https://lcdi2c1602-default-rtdb.asia-southeast1.firebasedatabase.app/led.json"
         class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 font-mono text-xs sm:text-sm text-cyan-200 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition"
       />
       <p class="text-[11px] text-slate-400">
-        Mỗi lần gửi lệnh sẽ gọi <code class="font-mono text-slate-200">fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(true | false) })</code>.
+        Mỗi lần gửi lệnh sẽ gọi <code class="font-mono text-slate-200">fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(nextValue) })</code>.
       </p>
     </section>
 
@@ -193,6 +193,9 @@
           </div>
           <p class="text-xs text-slate-400 font-mono">
             Giá trị trên Firebase: <strong id="ledRawValue" class="text-white">null</strong>
+          </p>
+          <p class="text-xs text-slate-400 font-mono">
+            Lần bật/tắt tiếp theo sẽ gửi: <strong id="nextTogglePreview" class="text-cyan-300">true</strong>
           </p>
         </div>
       </div>
@@ -247,7 +250,7 @@
           <div class="text-slate-400">
             Phản hồi gần nhất: <span id="lastHttpInfo" class="font-mono text-slate-200">Chưa có</span>
           </div>
-          <span class="font-mono text-[11px] text-slate-500">Content-Type: application/json</span>
+          <span id="lastLatencyInfo" class="font-mono text-[11px] text-emerald-300/90">Thời gian: -- ms</span>
         </div>
       </div>
     </section>
@@ -290,7 +293,7 @@
   </main>
 
   <script>
-    const DEFAULT_FIREBASE_URL = 'https://noname-b4d5d-default-rtdb.asia-southeast1.firebasedatabase.app/led.json';
+    const DEFAULT_FIREBASE_URL = 'https://lcdi2c1602-default-rtdb.asia-southeast1.firebasedatabase.app/led.json';
 
     // Trạng thái ứng dụng
     let currentLedState = null; // true | false | null
@@ -306,6 +309,7 @@
     const turnOffBtn = document.getElementById('turnOffBtn');
     const toggleLedBtn = document.getElementById('toggleLedBtn');
     const toggleBtnText = document.getElementById('toggleBtnText');
+    const nextTogglePreview = document.getElementById('nextTogglePreview');
     const refreshBtn = document.getElementById('refreshBtn');
     const clearLogsBtn = document.getElementById('clearLogsBtn');
 
@@ -322,12 +326,30 @@
     const ledRawValue = document.getElementById('ledRawValue');
     const lastSyncTime = document.getElementById('lastSyncTime');
     const lastHttpInfo = document.getElementById('lastHttpInfo');
+    const lastLatencyInfo = document.getElementById('lastLatencyInfo');
     const ambientGlow = document.getElementById('ambientGlow');
     const logsTableBody = document.getElementById('logsTableBody');
 
     function getTargetUrl() {
       const val = endpointInput.value.trim();
       return val || DEFAULT_FIREBASE_URL;
+    }
+
+    function formatFriendlyFirebaseError(err, httpStatus = null) {
+      if (httpStatus === 401 || httpStatus === 403) {
+        return 'Bị từ chối quyền truy cập (401/403). Vui lòng kiểm tra Firebase Database Rules (.read / .write).';
+      }
+      if (httpStatus === 404) {
+        return 'Không tìm thấy đường dẫn trên Firebase (404). Hãy kiểm tra lại URL Realtime Database.';
+      }
+      if (httpStatus && httpStatus >= 500) {
+        return `Máy chủ Firebase đang gặp sự cố tạm thời (HTTP ${httpStatus}). Vui lòng thử lại sau.`;
+      }
+      const raw = err && err.message ? err.message : '';
+      if (!navigator.onLine || /failed to fetch|networkerror|load failed/i.test(raw)) {
+        return 'Lỗi kết nối mạng hoặc trình duyệt chặn CORS/HTTPS. Hãy kiểm tra Internet và URL Firebase.';
+      }
+      return raw || 'Đã xảy ra lỗi không xác định khi kết nối Firebase.';
     }
 
     function formatNow() {
@@ -393,6 +415,9 @@
     // Cập nhật giao diện bóng đèn LED dựa theo giá trị boolean true/false
     function renderLedVisual(stateVal) {
       currentLedState = stateVal;
+      const upcomingToggle = stateVal === true ? false : true;
+      nextTogglePreview.textContent = String(upcomingToggle);
+      nextTogglePreview.className = upcomingToggle ? 'text-emerald-300 font-bold' : 'text-rose-300 font-bold';
 
       if (stateVal === true) {
         ledBulb.className = 'w-28 h-28 rounded-full bg-gradient-to-br from-emerald-300 via-emerald-400 to-teal-500 border-4 border-emerald-200 flex items-center justify-center transition-all duration-300 led-bulb-on';
@@ -404,7 +429,7 @@
         ledRawValue.textContent = 'true';
         ledRawValue.className = 'text-emerald-300 font-bold';
         ambientGlow.className = 'absolute top-20 left-1/2 -translate-x-1/2 w-[34rem] h-[34rem] rounded-full bg-emerald-400/15 blur-3xl transition-colors duration-500';
-        toggleBtnText.textContent = 'Đổi luân phiên → TẮT (false)';
+        toggleBtnText.textContent = 'Bật / Tắt luân phiên → false';
       } else if (stateVal === false) {
         ledBulb.className = 'w-28 h-28 rounded-full bg-slate-800/95 border-4 border-slate-600 flex items-center justify-center transition-all duration-300 shadow-inner';
         ledOuterHalo.className = 'w-40 h-40 rounded-full flex items-center justify-center bg-slate-900/60 border border-slate-700/60 transition-all duration-300';
@@ -415,7 +440,7 @@
         ledRawValue.textContent = 'false';
         ledRawValue.className = 'text-rose-300 font-bold';
         ambientGlow.className = 'absolute top-20 left-1/2 -translate-x-1/2 w-[32rem] h-[32rem] rounded-full bg-rose-500/5 blur-3xl transition-colors duration-500';
-        toggleBtnText.textContent = 'Đổi luân phiên → BẬT (true)';
+        toggleBtnText.textContent = 'Bật / Tắt luân phiên → true';
       } else {
         ledBulb.className = 'w-28 h-28 rounded-full bg-slate-800 border-4 border-slate-700 flex items-center justify-center transition-all duration-300';
         ledOuterHalo.className = 'w-40 h-40 rounded-full flex items-center justify-center bg-slate-900/50 border border-slate-800 transition-all duration-300';
@@ -425,7 +450,7 @@
         ledStateLabel.textContent = 'CHƯA CÓ DỮ LIỆU';
         ledRawValue.textContent = String(stateVal);
         ledRawValue.className = 'text-slate-300 font-bold';
-        toggleBtnText.textContent = 'Đổi luân phiên → BẬT (true)';
+        toggleBtnText.textContent = 'Bật / Tắt luân phiên → true';
       }
 
       lastSyncTime.textContent = `Cập nhật: ${new Date().toLocaleTimeString('vi-VN', { hour12: false })}`;
@@ -491,6 +516,7 @@
       if (isBusy) return;
       const url = getTargetUrl();
       const payload = Boolean(nextState);
+      const startedAt = performance.now();
 
       setControlsDisabled(true);
       setRequestStatus('pending', `Đang gửi ${payload}...`);
@@ -505,10 +531,13 @@
           body: JSON.stringify(payload),
         });
 
+        const elapsedMs = Math.round(performance.now() - startedAt);
+        lastLatencyInfo.textContent = `Thời gian: ${elapsedMs} ms`;
+
         const responseData = await response.json().catch(() => null);
 
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status} ${response.statusText}`);
+          throw { status: response.status, message: formatFriendlyFirebaseError(null, response.status) };
         }
 
         const confirmedState = typeof responseData === 'boolean' ? responseData : payload;
@@ -521,28 +550,30 @@
           valueText: String(confirmedState),
           statusCode: response.status,
           ok: true,
-          detail: confirmedState ? 'Đã bật LED (true)' : 'Đã tắt LED (false)',
+          detail: `${confirmedState ? 'Đã bật LED (true)' : 'Đã tắt LED (false)'} (${elapsedMs} ms)`,
         });
 
         showToast(
           confirmedState ? 'Đã BẬT LED (true)' : 'Đã TẮT LED (false)',
-          `Gửi PUT thành công tới Firebase (HTTP ${response.status}).`,
+          `Gửi PUT thành công trong ${elapsedMs} ms (HTTP ${response.status}).`,
           'success'
         );
       } catch (err) {
-        const errMsg = err && err.message ? err.message : 'Lỗi kết nối mạng';
+        const elapsedMs = Math.round(performance.now() - startedAt);
+        lastLatencyInfo.textContent = `Thời gian: ${elapsedMs} ms`;
+        const friendlyMsg = formatFriendlyFirebaseError(err, err && err.status ? err.status : null);
         setRequestStatus('error', 'Lỗi gửi PUT');
-        lastHttpInfo.textContent = `PUT lỗi: ${errMsg}`;
+        lastHttpInfo.textContent = `PUT lỗi: ${friendlyMsg}`;
 
         addLogEntry({
           method: 'PUT',
           valueText: String(payload),
-          statusCode: 'ERR',
+          statusCode: err && err.status ? err.status : 'ERR',
           ok: false,
-          detail: errMsg,
+          detail: `${friendlyMsg} (${elapsedMs} ms)`,
         });
 
-        showToast('Gửi lệnh PUT thất bại', errMsg, 'error');
+        showToast('Gửi lệnh PUT thất bại', friendlyMsg, 'error');
       } finally {
         setControlsDisabled(false);
       }
@@ -552,6 +583,7 @@
     async function fetchLedState({ silentToast = false } = {}) {
       if (isBusy) return;
       const url = getTargetUrl();
+      const startedAt = performance.now();
 
       setControlsDisabled(true);
       setRequestStatus('pending', 'Đang đọc GET...');
@@ -562,10 +594,13 @@
           method: 'GET',
         });
 
+        const elapsedMs = Math.round(performance.now() - startedAt);
+        lastLatencyInfo.textContent = `Thời gian: ${elapsedMs} ms`;
+
         const data = await response.json().catch(() => null);
 
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status} ${response.statusText}`);
+          throw { status: response.status, message: formatFriendlyFirebaseError(null, response.status) };
         }
 
         const parsedBool = typeof data === 'boolean' ? data : Boolean(data);
@@ -578,27 +613,29 @@
           valueText: data === null ? 'null (→ false)' : String(parsedBool),
           statusCode: response.status,
           ok: true,
-          detail: `Nhận giá trị hiện tại: ${parsedBool}`,
+          detail: `Nhận giá trị hiện tại: ${parsedBool} (${elapsedMs} ms)`,
         });
 
         if (!silentToast) {
-          showToast('Đã đồng bộ trạng thái', `Giá trị hiện tại trên Firebase là ${parsedBool}.`, 'info');
+          showToast('Đã đồng bộ trạng thái', `Giá trị hiện tại trên Firebase là ${parsedBool} (${elapsedMs} ms).`, 'info');
         }
       } catch (err) {
-        const errMsg = err && err.message ? err.message : 'Lỗi kết nối mạng';
+        const elapsedMs = Math.round(performance.now() - startedAt);
+        lastLatencyInfo.textContent = `Thời gian: ${elapsedMs} ms`;
+        const friendlyMsg = formatFriendlyFirebaseError(err, err && err.status ? err.status : null);
         setRequestStatus('error', 'Lỗi đọc GET');
-        lastHttpInfo.textContent = `GET lỗi: ${errMsg}`;
+        lastHttpInfo.textContent = `GET lỗi: ${friendlyMsg}`;
 
         addLogEntry({
           method: 'GET',
           valueText: '-',
-          statusCode: 'ERR',
+          statusCode: err && err.status ? err.status : 'ERR',
           ok: false,
-          detail: errMsg,
+          detail: `${friendlyMsg} (${elapsedMs} ms)`,
         });
 
         if (!silentToast) {
-          showToast('Không thể đọc trạng thái', errMsg, 'error');
+          showToast('Không thể đọc trạng thái', friendlyMsg, 'error');
         }
       } finally {
         setControlsDisabled(false);
