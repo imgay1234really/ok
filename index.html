@@ -1,1080 +1,449 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quầy Lễ Tân — Báo Trạng Thái Khách</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-          colors: {
-            lcdGreen: '#9be564',
-            lcdDark: '#172b14',
-            lcdBezel: '#1e293b',
-          },
-        },
-      },
-    };
-  </script>
-
-  <style>
-    body {
-      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      overflow-x: hidden;
-    }
-
-    /* Họa tiết nền thanh lịch cho quầy lễ tân */
-    .reception-bg {
-      background-color: #f4f7fb;
-      background-image:
-        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.08) 0px, transparent 50%),
-        radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.05) 0px, transparent 55%);
-    }
-
-    .card-surface {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(203, 213, 225, 0.75);
-      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
-    }
-
-    /* Hiệu ứng nút bấm xúc giác cho màn hình cảm ứng quầy lễ tân */
-    .tactile-btn {
-      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, filter 0.15s ease;
-    }
-    .tactile-btn:hover:not(:disabled) {
-      filter: brightness(1.03);
-      transform: translateY(-2px);
-    }
-    .tactile-btn:active:not(:disabled) {
-      transform: translateY(2px);
-    }
-    .tactile-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    /* Mô phỏng màn hình LCD 1602 xanh lục truyền thống */
-    .lcd-screen-on {
-      background: linear-gradient(180deg, #a7f370 0%, #86d94c 100%);
-      color: #0f290d;
-      box-shadow:
-        inset 0 2px 8px rgba(15, 41, 13, 0.25),
-        0 0 24px rgba(134, 217, 76, 0.45);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-
-    .lcd-screen-off {
-      background: linear-gradient(180deg, #749c69 0%, #5e8255 100%);
-      color: #162614;
-      box-shadow: inset 0 2px 8px rgba(15, 30, 15, 0.32);
-    }
-
-    .lcd-cell-grid {
-      background-image:
-        linear-gradient(to right, rgba(15, 41, 13, 0.07) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 41, 13, 0.07) 1px, transparent 1px);
-      background-size: 16px 24px;
-    }
-
-    @keyframes bellRing {
-      0%, 100% { transform: rotate(0deg); }
-      15% { transform: rotate(14deg); }
-      30% { transform: rotate(-12deg); }
-      45% { transform: rotate(10deg); }
-      60% { transform: rotate(-8deg); }
-      75% { transform: rotate(4deg); }
-    }
-
-    .ringing-bell {
-      animation: bellRing 1.4s ease-in-out infinite;
-      transform-origin: top center;
-    }
-
-    @keyframes pulseRing {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      70% { transform: scale(1.25); opacity: 0; }
-      100% { transform: scale(1.25); opacity: 0; }
-    }
-
-    .ping-ring {
-      animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điều Khiển Trạng Thái Cảnh Báo - IoT Dashboard</title>
+    <!-- Tải Tailwind CSS để xây dựng giao diện hiện đại, đáp ứng đa thiết bị -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter từ Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tải Lucide Icons để hiển thị biểu tượng trực quan -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body class="reception-bg min-h-screen flex flex-col selection:bg-emerald-500/20 selection:text-emerald-900">
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-8 selection:bg-blue-500 selection:text-white">
 
-  <!-- Vùng thông báo Toast nổi (không sử dụng alert()) -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
-
-  <!-- HEADER: Tiêu đề + Đồng hồ thời gian thực + Trạng thái kết nối Database -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <!-- Thương hiệu & Tiêu đề -->
-      <div class="flex items-center gap-3.5 min-w-0">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 shrink-0">
-          <!-- Icon chuông quầy lễ tân -->
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 truncate">
-            Quầy Lễ Tân — Báo Trạng Thái Khách
-          </h1>
-          <p class="text-xs text-slate-500 truncate">
-            Hệ thống điều khiển loa thông báo &amp; màn hình hiển thị LCD I2C 1602
-          </p>
-        </div>
-      </div>
-
-      <!-- Cụm phải: Đồng hồ thời gian thực + Âm thanh + Huy hiệu kết nối DB -->
-      <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
-        <!-- Đồng hồ thời gian thực -->
-        <div class="hidden md:flex flex-col items-end pr-3 border-r border-slate-200">
-          <div id="liveClockTime" class="font-mono text-base font-extrabold text-slate-800 tracking-tight leading-none">
-            00:00:00
-          </div>
-          <div id="liveClockDate" class="text-[11px] font-medium text-slate-500 mt-1">
-            Đang tải ngày...
-          </div>
-        </div>
-
-        <!-- Nút Bật/Tắt âm thanh chuông báo -->
-        <button id="soundToggleBtn" type="button" title="Bật/Tắt âm thanh phản hồi khi gửi lệnh"
-          class="tactile-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 text-xs font-bold">
-          <span id="soundIcon" class="text-sm">🔔</span>
-          <span id="soundLabel" class="hidden sm:inline">Âm báo: Bật</span>
-        </button>
-
-        <!-- Huy hiệu trạng thái kết nối Firebase -->
-        <div id="dbConnectionBadge"
-          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
-          <span id="dbConnectionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="dbConnectionText">Đang kết nối...</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Thanh đồng hồ phụ cho màn hình nhỏ (Mobile/Tablet dọc) -->
-    <div class="md:hidden px-4 py-1.5 bg-slate-50 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-600">
-      <span id="mobileClockDate" class="font-medium">Đang tải ngày...</span>
-      <span id="mobileClockTime" class="font-mono font-bold text-slate-800">00:00:00</span>
-    </div>
-  </header>
-
-  <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-6">
-
-    <!-- KHU VỰC 1: TRẠNG THÁI HIỆN TẠI + MÔ PHỎNG MÀN HÌNH LCD I2C 1602 -->
-    <section id="statusHeroCard" class="card-surface rounded-3xl p-5 sm:p-7 transition-all duration-300 border-2 border-slate-200/90">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-
-        <!-- Cột trái (7 cột): Trạng thái tổng quan của quầy lễ tân -->
-        <div class="lg:col-span-7 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-          <!-- Biểu tượng trạng thái lớn -->
-          <div class="relative shrink-0">
-            <div id="statusPingRing" class="hidden absolute inset-0 rounded-3xl bg-emerald-400/40 ping-ring"></div>
-            <div id="statusIconBox"
-              class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-slate-500 transition-all duration-300">
-              <svg id="statusHeroIcon" class="w-10 h-10 sm:w-12 sm:h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <path d="M12 6v6l4 2"></path>
-              </svg>
-            </div>
-          </div>
-
-          <!-- Nội dung chữ trạng thái -->
-          <div class="space-y-2 flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="statusPillBadge"
-                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/80 text-slate-700 text-xs font-extrabold uppercase tracking-wider">
-                <span id="statusPillDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-                <span>TRẠNG THÁI HỆ THỐNG LOA</span>
-              </span>
-              <span id="lastSyncedLabel" class="text-xs font-medium text-slate-500">
-                Chưa đồng bộ
-              </span>
+    <!-- Container chính căn giữa màn hình -->
+    <main class="max-w-2xl w-full mx-auto my-auto space-y-6">
+        
+        <!-- Header & Tiêu đề -->
+        <header class="bg-slate-800/80 backdrop-blur-md border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl text-blue-400">
+                        <i data-lucide="radio" class="w-6 h-6 animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Hệ Thống Cảnh Báo IoT</h1>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Điều khiển thời gian thực qua Firebase RTDB</p>
+                    </div>
+                </div>
+                
+                <!-- Nút làm mới trạng thái -->
+                <button id="refreshBtn" onclick="fetchCurrentState()" 
+                    class="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-700 hover:bg-slate-600 active:scale-95 text-sm font-medium text-slate-200 rounded-xl border border-slate-600 transition-all duration-200 shadow-sm cursor-pointer">
+                    <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+                    <span>Làm mới</span>
+                </button>
             </div>
 
-            <h2 id="mainStatusHeadline" class="text-2xl sm:text-3xl font-black tracking-tight text-slate-800 leading-tight">
-              ĐANG KIỂM TRA TRẠNG THÁI...
-            </h2>
+            <!-- Bảng hiển thị trạng thái hiện tại từ Firebase -->
+            <div class="mt-6 pt-5 border-t border-slate-700/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-slate-900/60 rounded-xl p-4 border border-slate-700/50 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium uppercase tracking-wider text-slate-400 block">Trạng thái hiện tại</span>
+                        <span id="currentStatusLabel" class="text-base sm:text-lg font-bold text-slate-200 mt-1 block">Đang tải dữ liệu...</span>
+                    </div>
+                    <div id="statusBadge" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-mono font-bold text-lg text-slate-400">
+                        ?
+                    </div>
+                </div>
 
-            <p id="mainStatusSubtext" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Hệ thống đang đọc dữ liệu từ Firebase Realtime Database (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">loa.json</code>).
-            </p>
-
-            <div class="pt-1 flex flex-wrap items-center gap-3 text-xs">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-mono">
-                Giá trị DB: <strong id="rawBooleanValue" class="text-slate-900">null</strong>
-              </span>
-              <span id="responseLatencyBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 font-mono">
-                Độ trễ: -- ms
-              </span>
+                <div class="bg-slate-900/60 rounded-xl p-4 border border-slate-700/50 flex flex-col justify-center">
+                    <span class="text-xs font-medium uppercase tracking-wider text-slate-400 block">Cập nhật lần cuối</span>
+                    <div class="flex items-center gap-2 mt-1 text-slate-300">
+                        <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i>
+                        <span id="lastUpdatedTime" class="text-sm font-medium">--:--:--</span>
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
+        </header>
 
-        <!-- Cột phải (5 cột): Mô phỏng module màn hình LCD I2C 1602 -->
-        <div class="lg:col-span-5">
-          <div class="rounded-2xl bg-slate-900 p-3.5 sm:p-4 shadow-xl border border-slate-700">
-            <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-2">
-              <span class="flex items-center gap-1.5">
-                <span id="lcdPowerLed" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                MODULE LCD I2C 1602
-              </span>
-              <span>16x2 CHARS</span>
+        <!-- Khu vực thông báo phản hồi (Feedback / Error Banner) -->
+        <div id="feedbackBox" class="hidden rounded-2xl p-4 border transition-all duration-300 flex items-start gap-3 shadow-lg">
+            <div id="feedbackIcon" class="mt-0.5 shrink-0"></div>
+            <div class="flex-1 text-sm">
+                <h3 id="feedbackTitle" class="font-semibold"></h3>
+                <p id="feedbackMessage" class="mt-0.5 opacity-90 leading-relaxed"></p>
             </div>
-
-            <!-- Mặt hiển thị LCD 2 dòng x 16 ký tự -->
-            <div id="lcdDisplayFrame" class="lcd-screen-off lcd-cell-grid rounded-xl px-4 py-3.5 border-2 border-slate-950 font-mono transition-all duration-300">
-              <div id="lcdLine1" class="text-base sm:text-lg font-extrabold tracking-[0.14em] leading-snug whitespace-pre overflow-hidden">
-                QUAY LE TAN
-              </div>
-              <div id="lcdLine2" class="text-base sm:text-lg font-extrabold tracking-[0.14em] leading-snug whitespace-pre overflow-hidden mt-1">
-                DANG KET NOI...
-              </div>
-            </div>
-
-            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-              <span>Mô phỏng hiển thị tại thiết bị</span>
-              <span id="lcdBacklightText" class="font-mono text-slate-300">Đèn nền: Chờ</span>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- KHU VỰC 2: HAI NÚT LỆNH THAO TÁC CHÍNH DÀNH CHO LỄ TÂN -->
-    <section class="card-surface rounded-3xl p-5 sm:p-7 space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-4">
-        <div>
-          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">
-            Bảng Điều Khiển Nhanh Quầy Lễ Tân
-          </h3>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Chạm nút bên dưới hoặc dùng phím tắt (<kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px] font-bold text-slate-700">1</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px] font-bold text-slate-700">Enter</kbd> = Có khách, <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px] font-bold text-slate-700">0</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px] font-bold text-slate-700">Esc</kbd> = Không có khách)
-          </p>
-        </div>
-
-        <button id="syncGetBtn" type="button"
-          class="tactile-btn self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs sm:text-sm">
-          <svg id="syncSpinnerIcon" class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-            <path d="M3 3v5h5"></path>
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
-            <path d="M16 16h5v5"></path>
-          </svg>
-          <span>Đồng bộ lại (GET)</span>
-        </button>
-      </div>
-
-      <!-- 2 Nút bấm kích thước lớn -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        <!-- NÚT 1: CÓ KHÁCH -> PUT true -->
-        <button id="btnHasGuest" type="button"
-          class="tactile-btn group relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white shadow-xl shadow-emerald-600/25 border-2 border-emerald-400/60 text-left flex items-center justify-between gap-4">
-          <div class="space-y-1.5 relative z-10">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider">
-              <span>Phím tắt: 1 / Enter</span>
-            </div>
-            <div class="text-2xl sm:text-3xl font-black tracking-tight">
-              CÓ KHÁCH
-            </div>
-            <p class="text-xs sm:text-sm text-emerald-50 font-medium">
-              Bật loa báo hiệu &amp; gửi <code class="font-mono font-bold bg-black/20 px-1.5 py-0.5 rounded">PUT: true</code>
-            </p>
-          </div>
-
-          <div class="relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-            <!-- Icon chuông báo có khách -->
-            <svg class="w-9 h-9 sm:w-11 sm:h-11 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-              <path d="M2 8c0-2.2.7-4.3 2-6"></path>
-              <path d="M22 8a10 10 0 0 0-2-6"></path>
-            </svg>
-          </div>
-        </button>
-
-        <!-- NÚT 2: KHÔNG CÓ KHÁCH -> PUT false -->
-        <button id="btnNoGuest" type="button"
-          class="tactile-btn group relative overflow-hidden rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 text-white shadow-xl shadow-slate-800/20 border-2 border-slate-600/80 text-left flex items-center justify-between gap-4">
-          <div class="space-y-1.5 relative z-10">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-slate-200 text-[11px] font-extrabold uppercase tracking-wider">
-              <span>Phím tắt: 0 / Esc</span>
-            </div>
-            <div class="text-2xl sm:text-3xl font-black tracking-tight">
-              KHÔNG CÓ KHÁCH
-            </div>
-            <p class="text-xs sm:text-sm text-slate-300 font-medium">
-              Tắt chuông báo &amp; gửi <code class="font-mono font-bold bg-black/30 px-1.5 py-0.5 rounded">PUT: false</code>
-            </p>
-          </div>
-
-          <div class="relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-            <!-- Icon dấu kiểm / quầy trống -->
-            <svg class="w-9 h-9 sm:w-11 sm:h-11 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-              <polyline points="22 4 12 14.01 9 11.01"></polyline>
-            </svg>
-          </div>
-        </button>
-      </div>
-
-      <!-- Thanh thông tin HTTP phản hồi gần nhất -->
-      <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-2 text-slate-700">
-          <span class="font-bold text-slate-900">Phản hồi HTTP gần nhất:</span>
-          <span id="lastHttpMethodBadge" class="font-mono font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">---</span>
-          <span id="lastHttpStatusBadge" class="font-mono font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Chờ lệnh</span>
-          <span id="lastHttpDetailText" class="text-slate-600">Chưa có giao dịch nào được thực hiện.</span>
-        </div>
-        <div class="font-mono text-[11px] text-slate-500 shrink-0">
-          Payload: <strong id="lastHttpPayload" class="text-slate-800">-</strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- KHU VỰC 3: CẤU HÌNH FIREBASE ENDPOINT (CÓ THỂ THU GỌN / MỞ RỘNG) -->
-    <section class="card-surface rounded-3xl overflow-hidden">
-      <button id="toggleConfigBtn" type="button" aria-expanded="false"
-        class="w-full px-5 sm:px-7 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80 transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
-              Cấu Hình Đường Dẫn Firebase Realtime Database
-            </h3>
-            <p id="collapsedUrlPreview" class="font-mono text-xs text-slate-500 truncate">
-              https://lcdi2c1602-default-rtdb.asia-southeast1.firebasedatabase.app/loa.json
-            </p>
-          </div>
-        </div>
-        <span id="configChevron" class="text-slate-500 font-bold text-xs px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 shrink-0 transition-transform">
-          Mở rộng ▾
-        </span>
-      </button>
-
-      <div id="configPanelBody" class="hidden px-5 sm:px-7 pb-5 pt-2 border-t border-slate-200/80 space-y-3 bg-slate-50/50">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label for="firebaseUrlInput" class="text-xs font-bold text-slate-700">
-            Endpoint URL (hỗ trợ chỉnh sửa trực tiếp):
-          </label>
-          <div class="flex items-center gap-2">
-            <button id="copyEndpointBtn" type="button"
-              class="tactile-btn px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold shadow-sm">
-              Sao chép URL
+            <button onclick="hideFeedback()" class="text-current opacity-60 hover:opacity-100 p-1 rounded-lg">
+                <i data-lucide="x" class="w-4 h-4"></i>
             </button>
-            <button id="restoreDefaultUrlBtn" type="button"
-              class="tactile-btn px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm">
-              Khôi phục mặc định
-            </button>
-          </div>
         </div>
 
-        <input id="firebaseUrlInput" type="url" spellcheck="false"
-          value="https://lcdi2c1602-default-rtdb.asia-southeast1.firebasedatabase.app/loa.json"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 font-mono text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20" />
+        <!-- Khu vực 4 Nút Điều Khiển -->
+        <section class="bg-slate-800/80 backdrop-blur-md border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Bảng điều khiển mức độ</h2>
+                <span id="loadingIndicator" class="hidden flex items-center gap-2 text-xs font-medium text-blue-400">
+                    <svg class="animate-spin h-4 w-4 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Đang gửi dữ liệu...
+                </span>
+            </div>
 
-        <p class="text-[11px] text-slate-500">
-          Cấu trúc lệnh gửi đi: <code class="font-mono text-slate-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(true | false) })</code>
-        </p>
-      </div>
-    </section>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                
+                <!-- Nút 1: Cảnh báo cao -> Giá trị 4 -->
+                <button id="btn-4" onclick="sendAlertValue(4)" data-value="4"
+                    class="control-btn group relative flex flex-col justify-between p-5 rounded-2xl bg-red-500/10 hover:bg-red-500/20 border-2 border-red-500/40 hover:border-red-500 text-left transition-all duration-200 active:scale-[0.98] cursor-pointer">
+                    <div class="flex items-center justify-between w-full mb-3">
+                        <div class="p-2.5 rounded-xl bg-red-500 text-white shadow-lg shadow-red-500/30 group-hover:scale-110 transition-transform">
+                            <i data-lucide="alert-octagon" class="w-6 h-6"></i>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 font-mono text-xs font-bold border border-red-500/30">
+                            Giá trị: 4
+                        </span>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold text-red-400 group-hover:text-red-300 block">Cảnh báo cao</span>
+                        <span class="text-xs text-slate-400 mt-1 block">Mức độ nguy hiểm khẩn cấp</span>
+                    </div>
+                    <!-- Dấu tích hiển thị khi nút đang được chọn -->
+                    <div class="active-check hidden absolute top-3 right-3 text-red-400">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </button>
 
-    <!-- KHU VỰC 4: NHẬT KÝ HOẠT ĐỘNG LỄ TÂN -->
-    <section class="card-surface rounded-3xl p-5 sm:p-7 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3.5">
-        <div>
-          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
-            Nhật Ký Hoạt Động Lễ Tân (Phiên Làm Việc)
-          </h3>
-          <p class="text-xs text-slate-500">
-            Lưu vết thời gian thực các lần báo khách, tắt báo và đồng bộ trạng thái
-          </p>
-        </div>
-        <button id="clearLogsBtn" type="button"
-          class="tactile-btn px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold">
-          Xóa nhật ký
-        </button>
-      </div>
+                <!-- Nút 2: Cảnh báo vừa -> Giá trị 3 -->
+                <button id="btn-3" onclick="sendAlertValue(3)" data-value="3"
+                    class="control-btn group relative flex flex-col justify-between p-5 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border-2 border-amber-500/40 hover:border-amber-500 text-left transition-all duration-200 active:scale-[0.98] cursor-pointer">
+                    <div class="flex items-center justify-between w-full mb-3">
+                        <div class="p-2.5 rounded-xl bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/30 group-hover:scale-110 transition-transform">
+                            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-mono text-xs font-bold border border-amber-500/30">
+                            Giá trị: 3
+                        </span>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold text-amber-400 group-hover:text-amber-300 block">Cảnh báo vừa</span>
+                        <span class="text-xs text-slate-400 mt-1 block">Cần chú ý theo dõi thiết bị</span>
+                    </div>
+                    <div class="active-check hidden absolute top-3 right-3 text-amber-400">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </button>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-              <th class="py-2.5 pr-3">Thời gian</th>
-              <th class="py-2.5 px-3">Thao tác lễ tân</th>
-              <th class="py-2.5 px-3">Method</th>
-              <th class="py-2.5 px-3">Giá trị</th>
-              <th class="py-2.5 px-3">Trạng thái</th>
-              <th class="py-2.5 pl-3">Độ trễ</th>
-            </tr>
-          </thead>
-          <tbody id="logsTableBody" class="divide-y divide-slate-100 text-xs">
-            <tr>
-              <td colspan="6" class="py-6 text-center text-slate-400">
-                Đang khởi tạo phiên làm việc và đồng bộ từ Firebase...
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+                <!-- Nút 3: Trạng thái bình thường -> Giá trị 2 -->
+                <button id="btn-2" onclick="sendAlertValue(2)" data-value="2"
+                    class="control-btn group relative flex flex-col justify-between p-5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border-2 border-emerald-500/40 hover:border-emerald-500 text-left transition-all duration-200 active:scale-[0.98] cursor-pointer">
+                    <div class="flex items-center justify-between w-full mb-3">
+                        <div class="p-2.5 rounded-xl bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/30 group-hover:scale-110 transition-transform">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold border border-emerald-500/30">
+                            Giá trị: 2
+                        </span>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold text-emerald-400 group-hover:text-emerald-300 block">Trạng thái bình thường</span>
+                        <span class="text-xs text-slate-400 mt-1 block">Hệ thống hoạt động ổn định</span>
+                    </div>
+                    <div class="active-check hidden absolute top-3 right-3 text-emerald-400">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </button>
 
-  </main>
+                <!-- Nút 4: Tắt cảnh báo -> Giá trị 1 -->
+                <button id="btn-1" onclick="sendAlertValue(1)" data-value="1"
+                    class="control-btn group relative flex flex-col justify-between p-5 rounded-2xl bg-slate-700/30 hover:bg-slate-700/50 border-2 border-slate-600/60 hover:border-sky-400 text-left transition-all duration-200 active:scale-[0.98] cursor-pointer">
+                    <div class="flex items-center justify-between w-full mb-3">
+                        <div class="p-2.5 rounded-xl bg-slate-600 group-hover:bg-sky-500 text-white shadow-lg transition-colors group-hover:scale-110 transform">
+                            <i data-lucide="power-off" class="w-6 h-6"></i>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-300 font-mono text-xs font-bold border border-slate-600">
+                            Giá trị: 1
+                        </span>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold text-slate-200 group-hover:text-sky-300 block">Tắt cảnh báo</span>
+                        <span class="text-xs text-slate-400 mt-1 block">Ngắt toàn bộ tín hiệu báo động</span>
+                    </div>
+                    <div class="active-check hidden absolute top-3 right-3 text-sky-400">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </button>
 
-  <!-- FOOTER -->
-  <footer class="border-t border-slate-200/80 bg-white/70 py-4 px-4 text-center text-xs text-slate-500">
-    Hệ thống Quầy Lễ Tân &amp; Thông Báo Khách IoT • Kết nối Firebase Realtime Database (<code class="font-mono text-slate-700">GET / PUT</code>)
-  </footer>
+            </div>
+        </section>
 
-  <script>
-    /**
-     * =========================================================================
-     * ỨNG DỤNG QUẦY LỄ TÂN — BÁO TRẠNG THÁI KHÁCH (FIREBASE REALTIME DATABASE)
-     * =========================================================================
-     */
+        <!-- Thông tin Endpoint kỹ thuật -->
+        <footer class="text-center text-xs text-slate-500 space-y-1">
+            <p>Endpoint kết nối trực tiếp (REST API - PUT/GET):</p>
+            <code class="inline-block px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 border border-slate-700/60 break-all select-all">
+                https://lcdi2c1602-default-rtdb.asia-southeast1.firebasedatabase.app/led.json
+            </code>
+        </footer>
+    </main>
 
-    const DEFAULT_FIREBASE_URL = 'https://lcdi2c1602-default-rtdb.asia-southeast1.firebasedatabase.app/loa.json';
+    <script>
+        // Khởi tạo các biểu tượng Lucide Icons
+        lucide.createIcons();
 
-    // Trạng thái ứng dụng
-    let currentGuestStatus = null; // true | false | null
-    let isRequestInFlight = false;
-    let soundEnabled = true;
-    let audioCtx = null;
-    const activityLogs = [];
+        // Cấu hình URL Firebase Realtime Database
+        const FIREBASE_URL = "https://lcdi2c1602-default-rtdb.asia-southeast1.firebasedatabase.app/led.json";
 
-    // Tham chiếu DOM
-    const firebaseUrlInput = document.getElementById('firebaseUrlInput');
-    const collapsedUrlPreview = document.getElementById('collapsedUrlPreview');
-    const toggleConfigBtn = document.getElementById('toggleConfigBtn');
-    const configPanelBody = document.getElementById('configPanelBody');
-    const configChevron = document.getElementById('configChevron');
-    const copyEndpointBtn = document.getElementById('copyEndpointBtn');
-    const restoreDefaultUrlBtn = document.getElementById('restoreDefaultUrlBtn');
+        // Từ điển ánh xạ giá trị số sang thông tin hiển thị trực quan
+        const STATE_CONFIG = {
+            4: {
+                label: "Cảnh báo cao",
+                badgeBg: "bg-red-500 text-white border-red-400 shadow-lg shadow-red-500/40",
+                textColor: "text-red-400",
+                ringClass: "ring-4 ring-red-500/40 bg-red-500/20 border-red-500"
+            },
+            3: {
+                label: "Cảnh báo vừa",
+                badgeBg: "bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-500/40",
+                textColor: "text-amber-400",
+                ringClass: "ring-4 ring-amber-500/40 bg-amber-500/20 border-amber-500"
+            },
+            2: {
+                label: "Trạng thái bình thường",
+                badgeBg: "bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/40",
+                textColor: "text-emerald-400",
+                ringClass: "ring-4 ring-emerald-500/40 bg-emerald-500/20 border-emerald-500"
+            },
+            1: {
+                label: "Tắt cảnh báo",
+                badgeBg: "bg-sky-500 text-white border-sky-400 shadow-lg shadow-sky-500/40",
+                textColor: "text-sky-400",
+                ringClass: "ring-4 ring-sky-500/40 bg-slate-700/60 border-sky-400"
+            }
+        };
 
-    const btnHasGuest = document.getElementById('btnHasGuest');
-    const btnNoGuest = document.getElementById('btnNoGuest');
-    const syncGetBtn = document.getElementById('syncGetBtn');
-    const syncSpinnerIcon = document.getElementById('syncSpinnerIcon');
-    const soundToggleBtn = document.getElementById('soundToggleBtn');
-    const soundIcon = document.getElementById('soundIcon');
-    const soundLabel = document.getElementById('soundLabel');
-    const clearLogsBtn = document.getElementById('clearLogsBtn');
-
-    const dbConnectionBadge = document.getElementById('dbConnectionBadge');
-    const dbConnectionDot = document.getElementById('dbConnectionDot');
-    const dbConnectionText = document.getElementById('dbConnectionText');
-
-    const statusHeroCard = document.getElementById('statusHeroCard');
-    const statusPingRing = document.getElementById('statusPingRing');
-    const statusIconBox = document.getElementById('statusIconBox');
-    const statusHeroIcon = document.getElementById('statusHeroIcon');
-    const statusPillBadge = document.getElementById('statusPillBadge');
-    const statusPillDot = document.getElementById('statusPillDot');
-    const mainStatusHeadline = document.getElementById('mainStatusHeadline');
-    const mainStatusSubtext = document.getElementById('mainStatusSubtext');
-    const rawBooleanValue = document.getElementById('rawBooleanValue');
-    const lastSyncedLabel = document.getElementById('lastSyncedLabel');
-    const responseLatencyBadge = document.getElementById('responseLatencyBadge');
-
-    const lcdDisplayFrame = document.getElementById('lcdDisplayFrame');
-    const lcdLine1 = document.getElementById('lcdLine1');
-    const lcdLine2 = document.getElementById('lcdLine2');
-    const lcdPowerLed = document.getElementById('lcdPowerLed');
-    const lcdBacklightText = document.getElementById('lcdBacklightText');
-
-    const lastHttpMethodBadge = document.getElementById('lastHttpMethodBadge');
-    const lastHttpStatusBadge = document.getElementById('lastHttpStatusBadge');
-    const lastHttpDetailText = document.getElementById('lastHttpDetailText');
-    const lastHttpPayload = document.getElementById('lastHttpPayload');
-    const logsTableBody = document.getElementById('logsTableBody');
-
-    // --- 1. ĐỒNG HỒ THỜI GIAN THỰC ---
-    function updateLiveClock() {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('vi-VN', { hour12: false });
-      const dateStr = now.toLocaleDateString('vi-VN', {
-        weekday: 'long',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      });
-
-      document.getElementById('liveClockTime').textContent = timeStr;
-      document.getElementById('liveClockDate').textContent = dateStr;
-      document.getElementById('mobileClockTime').textContent = timeStr;
-      document.getElementById('mobileClockDate').textContent = dateStr;
-    }
-
-    // --- 2. ÂM THANH CHUÔNG BÁO NHẸ NHÀNG (WEB AUDIO API) ---
-    function playChimeSound(isGuestArrived) {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) audioCtx = new AudioContextClass();
-        }
-        if (!audioCtx) return;
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-
-        const now = audioCtx.currentTime;
-        const notes = isGuestArrived ? [659.25, 880] : [523.25, 392.0]; // Mi5-La5 (Có khách) hoặc Đô5-Sol4 (Không có khách)
-
-        notes.forEach((freq, index) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + index * 0.11);
-
-          gain.gain.setValueAtTime(0.001, now + index * 0.11);
-          gain.gain.exponentialRampToValueAtTime(0.14, now + index * 0.11 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.11 + 0.32);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + index * 0.11);
-          osc.stop(now + index * 0.11 + 0.34);
-        });
-      } catch (e) {
-        // Bỏ qua nếu trình duyệt chặn âm thanh tự động
-      }
-    }
-
-    // --- 3. TIỆN ÍCH CHUNG & THÔNG BÁO TOAST ---
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function getEndpointUrl() {
-      const raw = firebaseUrlInput.value.trim();
-      return raw || DEFAULT_FIREBASE_URL;
-    }
-
-    function validateEndpointUrl(urlStr) {
-      try {
-        const parsed = new URL(urlStr);
-        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-          return 'URL phải bắt đầu bằng https:// hoặc http://';
-        }
-        return null;
-      } catch (e) {
-        return 'Định dạng URL Firebase không hợp lệ. Vui lòng kiểm tra lại.';
-      }
-    }
-
-    function mapFriendlyFirebaseError(err, statusCode = null) {
-      if (statusCode === 401 || statusCode === 403) {
-        return 'Bị từ chối quyền truy cập (HTTP 401/403). Vui lòng kiểm tra Firebase Realtime Database Rules (.read / .write).';
-      }
-      if (statusCode === 404) {
-        return 'Không tìm thấy đường dẫn dữ liệu trên Firebase (HTTP 404). Hãy kiểm tra lại URL.';
-      }
-      if (statusCode && statusCode >= 500) {
-        return `Máy chủ Firebase đang gặp sự cố (HTTP ${statusCode}). Vui lòng thử lại sau ít giây.`;
-      }
-      const msg = err && err.message ? err.message : '';
-      if (!navigator.onLine || /failed to fetch|networkerror|load failed/i.test(msg)) {
-        return 'Lỗi kết nối mạng hoặc trình duyệt chặn CORS/HTTPS. Hãy kiểm tra đường truyền Internet và URL.';
-      }
-      return msg || 'Đã xảy ra lỗi không xác định khi giao tiếp với Firebase.';
-    }
-
-    function showToast(title, description, variant = 'info') {
-      const container = document.getElementById('toastContainer');
-      const themes = {
-        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
-        neutral: 'bg-slate-900/95 border-slate-600/60 text-slate-100',
-        error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
-        info: 'bg-sky-950/95 border-sky-500/50 text-sky-100',
-      };
-
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-md transition-all duration-200 ${themes[variant] || themes.info}`;
-      el.innerHTML = `
-        <div class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(title)}</div>
-        <div class="text-xs opacity-90 mt-0.5">${escapeHtml(description)}</div>
-      `;
-      container.appendChild(el);
-
-      setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => el.remove(), 220);
-      }, 3000);
-    }
-
-    // --- 4. CẬP NHẬT TRẠNG THÁI GIAO DIỆN & MÀN HÌNH LCD 1602 ---
-    function setConnectionBadge(state, label) {
-      dbConnectionText.textContent = label;
-      if (state === 'online') {
-        dbConnectionBadge.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800';
-        dbConnectionDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-      } else if (state === 'syncing') {
-        dbConnectionBadge.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800';
-        dbConnectionDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
-      } else {
-        dbConnectionBadge.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800';
-        dbConnectionDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-      }
-    }
-
-    function setControlsLocked(locked) {
-      isRequestInFlight = locked;
-      btnHasGuest.disabled = locked;
-      btnNoGuest.disabled = locked;
-      syncGetBtn.disabled = locked;
-      if (locked) {
-        syncSpinnerIcon.classList.add('animate-spin');
-      } else {
-        syncSpinnerIcon.classList.remove('animate-spin');
-      }
-    }
-
-    function renderGuestStatusUI(stateVal, latencyMs = null) {
-      currentGuestStatus = stateVal;
-      const nowTime = new Date().toLocaleTimeString('vi-VN', { hour12: false });
-      lastSyncedLabel.textContent = `Cập nhật lúc ${nowTime}`;
-      if (latencyMs !== null) {
-        responseLatencyBadge.textContent = `Độ trễ: ${latencyMs} ms`;
-      }
-
-      if (stateVal === true) {
-        // Trạng thái: CÓ KHÁCH (true)
-        statusHeroCard.className = 'card-surface rounded-3xl p-5 sm:p-7 transition-all duration-300 border-2 border-emerald-400 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/80 shadow-xl shadow-emerald-500/10';
-        statusPingRing.classList.remove('hidden');
-        statusIconBox.className = 'relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-emerald-500 text-white border-2 border-emerald-300 flex items-center justify-center shadow-lg shadow-emerald-500/30 transition-all duration-300';
-        statusHeroIcon.setAttribute('class', 'w-10 h-10 sm:w-12 sm:h-12 ringing-bell');
-        statusHeroIcon.innerHTML = `
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-        `;
-
-        statusPillBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold uppercase tracking-wider';
-        statusPillDot.className = 'w-2 h-2 rounded-full bg-emerald-600 animate-ping';
-
-        mainStatusHeadline.textContent = 'ĐANG CÓ KHÁCH TẠI QUẦY';
-        mainStatusHeadline.className = 'text-2xl sm:text-3xl font-black tracking-tight text-emerald-700 leading-tight';
-        mainStatusSubtext.textContent = 'Hệ thống loa đang phát chuông báo hiệu và màn hình LCD I2C 1602 đã hiển thị thông báo đón khách.';
-
-        rawBooleanValue.textContent = 'true';
-        rawBooleanValue.className = 'text-emerald-700 font-extrabold';
-
-        // Mô phỏng màn hình LCD 16x2 khi true
-        lcdDisplayFrame.className = 'lcd-screen-on lcd-cell-grid rounded-xl px-4 py-3.5 border-2 border-slate-950 font-mono transition-all duration-300';
-        lcdLine1.textContent = 'QUAY LE TAN';
-        lcdLine2.textContent = 'CO KHACH DEN!';
-        lcdPowerLed.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
-        lcdBacklightText.textContent = 'Đèn nền: SÁNG (Báo khách)';
-      } else if (stateVal === false) {
-        // Trạng thái: KHÔNG CÓ KHÁCH (false)
-        statusHeroCard.className = 'card-surface rounded-3xl p-5 sm:p-7 transition-all duration-300 border-2 border-slate-300/90';
-        statusPingRing.classList.add('hidden');
-        statusIconBox.className = 'relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-slate-100 text-slate-600 border-2 border-slate-300 flex items-center justify-center transition-all duration-300';
-        statusHeroIcon.setAttribute('class', 'w-10 h-10 sm:w-12 sm:h-12');
-        statusHeroIcon.innerHTML = `
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-          <polyline points="22 4 12 14.01 9 11.01"></polyline>
-        `;
-
-        statusPillBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-extrabold uppercase tracking-wider';
-        statusPillDot.className = 'w-2 h-2 rounded-full bg-slate-500';
-
-        mainStatusHeadline.textContent = 'KHÔNG CÓ KHÁCH';
-        mainStatusHeadline.className = 'text-2xl sm:text-3xl font-black tracking-tight text-slate-800 leading-tight';
-        mainStatusSubtext.textContent = 'Quầy lễ tân hiện đang trống. Loa báo hiệu đã tắt và màn hình LCD I2C 1602 đang ở trạng thái chờ.';
-
-        rawBooleanValue.textContent = 'false';
-        rawBooleanValue.className = 'text-slate-800 font-extrabold';
-
-        // Mô phỏng màn hình LCD 16x2 khi false
-        lcdDisplayFrame.className = 'lcd-screen-off lcd-cell-grid rounded-xl px-4 py-3.5 border-2 border-slate-950 font-mono transition-all duration-300';
-        lcdLine1.textContent = 'QUAY LE TAN';
-        lcdLine2.textContent = 'KHONG CO KHACH';
-        lcdPowerLed.className = 'w-2 h-2 rounded-full bg-slate-500';
-        lcdBacklightText.textContent = 'Đèn nền: Chế độ chờ';
-      } else {
-        // Trạng thái cảnh báo / chưa có dữ liệu
-        statusHeroCard.className = 'card-surface rounded-3xl p-5 sm:p-7 transition-all duration-300 border-2 border-amber-300 bg-amber-50/40';
-        statusPingRing.classList.add('hidden');
-        statusIconBox.className = 'relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-amber-100 text-amber-700 border-2 border-amber-300 flex items-center justify-center';
-        mainStatusHeadline.textContent = 'CHƯA ĐỒNG BỘ DỮ LIỆU';
-        mainStatusHeadline.className = 'text-2xl sm:text-3xl font-black tracking-tight text-amber-800 leading-tight';
-        rawBooleanValue.textContent = String(stateVal);
-        lcdDisplayFrame.className = 'lcd-screen-off lcd-cell-grid rounded-xl px-4 py-3.5 border-2 border-slate-950 font-mono';
-        lcdLine1.textContent = 'QUAY LE TAN';
-        lcdLine2.textContent = 'MAT KET NOI DB';
-        lcdPowerLed.className = 'w-2 h-2 rounded-full bg-rose-500';
-        lcdBacklightText.textContent = 'Đèn nền: Cảnh báo';
-      }
-    }
-
-    function updateLastHttpBanner({ method, statusText, ok, detail, payloadText }) {
-      lastHttpMethodBadge.textContent = method;
-      lastHttpMethodBadge.className = method === 'PUT'
-        ? 'font-mono font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800'
-        : 'font-mono font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800';
-
-      lastHttpStatusBadge.textContent = statusText;
-      lastHttpStatusBadge.className = ok
-        ? 'font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800'
-        : 'font-mono font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
-
-      lastHttpDetailText.textContent = detail;
-      lastHttpPayload.textContent = payloadText;
-    }
-
-    function appendActivityLog({ actionLabel, method, valueText, ok, statusCode, latencyMs }) {
-      const now = new Date();
-      const timestamp = now.toLocaleTimeString('vi-VN', { hour12: false });
-      activityLogs.unshift({
-        timestamp,
-        actionLabel,
-        method,
-        valueText,
-        ok,
-        statusCode,
-        latencyMs,
-      });
-
-      if (activityLogs.length > 25) {
-        activityLogs.pop();
-      }
-      renderActivityLogs();
-    }
-
-    function renderActivityLogs() {
-      if (activityLogs.length === 0) {
-        logsTableBody.innerHTML = `
-          <tr>
-            <td colspan="6" class="py-6 text-center text-slate-400">
-              Chưa có nhật ký thao tác nào trong phiên làm việc này.
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      logsTableBody.innerHTML = activityLogs.map((log) => {
-        const methodStyle = log.method === 'PUT'
-          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-          : 'bg-sky-50 text-sky-700 border-sky-200';
-        const statusStyle = log.ok
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          : 'bg-rose-50 text-rose-700 border-rose-200';
-
-        return `
-          <tr class="hover:bg-slate-50/90 transition-colors">
-            <td class="py-2.5 pr-3 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(log.timestamp)}</td>
-            <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(log.actionLabel)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded border ${methodStyle}">${escapeHtml(log.method)}</span>
-            </td>
-            <td class="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">${escapeHtml(log.valueText)}</td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
-              <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded border ${statusStyle}">
-                ${log.ok ? `✓ ${escapeHtml(String(log.statusCode))}` : `✕ ${escapeHtml(String(log.statusCode))}`}
-              </span>
-            </td>
-            <td class="py-2.5 pl-3 font-mono text-slate-500 whitespace-nowrap">${log.latencyMs} ms</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // --- 5. GIAO TIẾP FIREBASE REALTIME DATABASE BẰNG FETCH() (PUT & GET) ---
-    async function sendReceptionStatusPut(hasGuestBoolean) {
-      if (isRequestInFlight) return;
-
-      const url = getEndpointUrl();
-      const urlError = validateEndpointUrl(url);
-      if (urlError) {
-        setConnectionBadge('error', 'URL không hợp lệ');
-        showToast('URL không hợp lệ', urlError, 'error');
-        return;
-      }
-
-      const payload = Boolean(hasGuestBoolean);
-      const actionName = payload ? 'Báo Có Khách' : 'Báo Không Có Khách';
-      const startTime = performance.now();
-
-      setControlsLocked(true);
-      setConnectionBadge('syncing', payload ? 'Đang báo có khách...' : 'Đang tắt báo...');
-
-      try {
-        const response = await fetch(url, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(payload),
-        });
-
-        const latencyMs = Math.round(performance.now() - startTime);
-        const responseBody = await response.json().catch(() => null);
-
-        if (!response.ok) {
-          throw { status: response.status, message: mapFriendlyFirebaseError(null, response.status) };
+        /**
+         * Hàm định dạng thời gian hiện tại (HH:MM:SS)
+         */
+        function getCurrentTimeFormatted() {
+            const now = new Date();
+            return now.toLocaleTimeString('vi-VN', { hour12: false });
         }
 
-        const confirmedState = typeof responseBody === 'boolean' ? responseBody : payload;
-        renderGuestStatusUI(confirmedState, latencyMs);
-        setConnectionBadge('online', 'Đã kết nối DB');
-        playChimeSound(confirmedState);
+        /**
+         * Bật/tắt trạng thái đang tải (vô hiệu hóa các nút khi đang gửi request)
+         */
+        function setLoadingState(isLoading) {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const buttons = document.querySelectorAll('.control-btn');
+            const refreshIcon = document.getElementById('refreshIcon');
 
-        updateLastHttpBanner({
-          method: 'PUT',
-          statusText: `${response.status} OK`,
-          ok: true,
-          detail: confirmedState
-            ? 'Đã gửi lệnh BÁO CÓ KHÁCH lên loa & màn hình LCD.'
-            : 'Đã gửi lệnh KHÔNG CÓ KHÁCH, tắt chuông báo.',
-          payloadText: JSON.stringify(confirmedState),
-        });
-
-        appendActivityLog({
-          actionLabel: actionName,
-          method: 'PUT',
-          valueText: String(confirmedState),
-          ok: true,
-          statusCode: `${response.status} OK`,
-          latencyMs,
-        });
-
-        showToast(
-          confirmedState ? 'Đã báo CÓ KHÁCH (true)' : 'Đã báo KHÔNG CÓ KHÁCH (false)',
-          `Cập nhật Firebase thành công trong ${latencyMs} ms.`,
-          confirmedState ? 'success' : 'neutral'
-        );
-      } catch (err) {
-        const latencyMs = Math.round(performance.now() - startTime);
-        const statusCode = err && err.status ? err.status : 'LỖI MẠNG';
-        const friendlyMsg = mapFriendlyFirebaseError(err, err && err.status ? err.status : null);
-
-        setConnectionBadge('error', 'Lỗi kết nối DB');
-        updateLastHttpBanner({
-          method: 'PUT',
-          statusText: String(statusCode),
-          ok: false,
-          detail: friendlyMsg,
-          payloadText: JSON.stringify(payload),
-        });
-
-        appendActivityLog({
-          actionLabel: actionName,
-          method: 'PUT',
-          valueText: String(payload),
-          ok: false,
-          statusCode,
-          latencyMs,
-        });
-
-        showToast('Không thể gửi trạng thái', friendlyMsg, 'error');
-      } finally {
-        setControlsLocked(false);
-      }
-    }
-
-    async function fetchReceptionStatusGet({ silent = false } = {}) {
-      if (isRequestInFlight) return;
-
-      const url = getEndpointUrl();
-      const urlError = validateEndpointUrl(url);
-      if (urlError) {
-        setConnectionBadge('error', 'URL không hợp lệ');
-        mainStatusSubtext.textContent = urlError;
-        if (!silent) showToast('URL không hợp lệ', urlError, 'error');
-        return;
-      }
-
-      const startTime = performance.now();
-      setControlsLocked(true);
-      setConnectionBadge('syncing', 'Đang đồng bộ...');
-
-      try {
-        const response = await fetch(url, {
-          method: 'GET',
-        });
-
-        const latencyMs = Math.round(performance.now() - startTime);
-        const data = await response.json().catch(() => null);
-
-        if (!response.ok) {
-          throw { status: response.status, message: mapFriendlyFirebaseError(null, response.status) };
+            if (isLoading) {
+                loadingIndicator.classList.remove('hidden');
+                refreshIcon.classList.add('animate-spin');
+                buttons.forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-60', 'cursor-not-allowed');
+                });
+            } else {
+                loadingIndicator.classList.add('hidden');
+                refreshIcon.classList.remove('animate-spin');
+                buttons.forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                });
+            }
         }
 
-        const resolvedBoolean = typeof data === 'boolean' ? data : Boolean(data);
-        renderGuestStatusUI(resolvedBoolean, latencyMs);
-        setConnectionBadge('online', 'Đã kết nối DB');
+        /**
+         * Hiển thị hộp thông báo kết quả hoặc lỗi cho người dùng
+         */
+        function showFeedback(type, title, message) {
+            const box = document.getElementById('feedbackBox');
+            const iconEl = document.getElementById('feedbackIcon');
+            const titleEl = document.getElementById('feedbackTitle');
+            const msgEl = document.getElementById('feedbackMessage');
 
-        updateLastHttpBanner({
-          method: 'GET',
-          statusText: `${response.status} OK`,
-          ok: true,
-          detail: `Đọc trạng thái hiện tại từ Firebase thành công (${resolvedBoolean ? 'Có khách' : 'Không có khách'}).`,
-          payloadText: data === null ? 'null → false' : JSON.stringify(resolvedBoolean),
-        });
+            // Reset các class màu sắc cũ
+            box.className = "rounded-2xl p-4 border transition-all duration-300 flex items-start gap-3 shadow-lg";
 
-        appendActivityLog({
-          actionLabel: 'Kiểm tra GET',
-          method: 'GET',
-          valueText: data === null ? 'null (false)' : String(resolvedBoolean),
-          ok: true,
-          statusCode: `${response.status} OK`,
-          latencyMs,
-        });
+            if (type === 'success') {
+                box.classList.add('bg-emerald-950/80', 'border-emerald-500/50', 'text-emerald-200');
+                iconEl.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>`;
+            } else if (type === 'error') {
+                box.classList.add('bg-red-950/90', 'border-red-500/60', 'text-red-200');
+                iconEl.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5 text-red-400"></i>`;
+            } else {
+                box.classList.add('bg-blue-950/80', 'border-blue-500/50', 'text-blue-200');
+                iconEl.innerHTML = `<i data-lucide="info" class="w-5 h-5 text-blue-400"></i>`;
+            }
 
-        if (!silent) {
-          showToast(
-            'Đã đồng bộ trạng thái mới nhất',
-            `Trạng thái hiện tại: ${resolvedBoolean ? 'ĐANG CÓ KHÁCH (true)' : 'KHÔNG CÓ KHÁCH (false)'}`,
-            'info'
-          );
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            box.classList.remove('hidden');
+            
+            // Render lại icon mới chèn
+            lucide.createIcons();
         }
-      } catch (err) {
-        const latencyMs = Math.round(performance.now() - startTime);
-        const statusCode = err && err.status ? err.status : 'LỖI MẠNG';
-        const friendlyMsg = mapFriendlyFirebaseError(err, err && err.status ? err.status : null);
 
-        renderGuestStatusUI(null, latencyMs);
-        mainStatusSubtext.textContent = friendlyMsg;
-        setConnectionBadge('error', 'Mất kết nối DB');
-
-        updateLastHttpBanner({
-          method: 'GET',
-          statusText: String(statusCode),
-          ok: false,
-          detail: friendlyMsg,
-          payloadText: '-',
-        });
-
-        appendActivityLog({
-          actionLabel: 'Kiểm tra GET',
-          method: 'GET',
-          valueText: '-',
-          ok: false,
-          statusCode,
-          latencyMs,
-        });
-
-        if (!silent) {
-          showToast('Đồng bộ thất bại', friendlyMsg, 'error');
+        /**
+         * Ẩn hộp thông báo
+         */
+        function hideFeedback() {
+            document.getElementById('feedbackBox').classList.add('hidden');
         }
-      } finally {
-        setControlsLocked(false);
-      }
-    }
 
-    // --- 6. SỰ KIỆN GIAO DIỆN & PHÍM TẮT CHO NHÂN VIÊN LỄ TÂN ---
-    btnHasGuest.addEventListener('click', () => sendReceptionStatusPut(true));
-    btnNoGuest.addEventListener('click', () => sendReceptionStatusPut(false));
-    syncGetBtn.addEventListener('click', () => fetchReceptionStatusGet({ silent: false }));
+        /**
+         * Cập nhật giao diện dựa trên giá trị trạng thái nhận được từ Firebase
+         */
+        function updateUIWithState(value) {
+            const statusLabel = document.getElementById('currentStatusLabel');
+            const statusBadge = document.getElementById('statusBadge');
+            const timeLabel = document.getElementById('lastUpdatedTime');
+            const allButtons = document.querySelectorAll('.control-btn');
 
-    // Bật / tắt âm thanh chuông báo
-    soundToggleBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundIcon.textContent = soundEnabled ? '🔔' : '🔕';
-      soundLabel.textContent = soundEnabled ? 'Âm báo: Bật' : 'Âm báo: Tắt';
-      showToast(
-        soundEnabled ? 'Đã bật âm báo lễ tân' : 'Đã tắt âm báo lễ tân',
-        soundEnabled ? 'Phát tiếng chuông nhẹ khi gửi lệnh thành công.' : 'Chế độ im lặng đã được kích hoạt.',
-        'info'
-      );
-    });
+            // Cập nhật thời gian
+            timeLabel.textContent = getCurrentTimeFormatted();
 
-    // Thu gọn / mở rộng cấu hình Endpoint
-    toggleConfigBtn.addEventListener('click', () => {
-      const isHidden = configPanelBody.classList.contains('hidden');
-      configPanelBody.classList.toggle('hidden', !isHidden);
-      toggleConfigBtn.setAttribute('aria-expanded', String(isHidden));
-      configChevron.textContent = isHidden ? 'Thu gọn ▴' : 'Mở rộng ▾';
-    });
+            // Xóa trạng thái nổi bật khỏi tất cả các nút
+            allButtons.forEach(btn => {
+                btn.classList.remove(
+                    'ring-4', 'ring-red-500/40', 'bg-red-500/20', 'border-red-500',
+                    'ring-amber-500/40', 'bg-amber-500/20', 'border-amber-500',
+                    'ring-emerald-500/40', 'bg-emerald-500/20', 'border-emerald-500',
+                    'ring-sky-500/40', 'bg-slate-700/60', 'border-sky-400'
+                );
+                const checkIcon = btn.querySelector('.active-check');
+                if (checkIcon) checkIcon.classList.add('hidden');
+            });
 
-    firebaseUrlInput.addEventListener('input', () => {
-      collapsedUrlPreview.textContent = getEndpointUrl();
-    });
+            // Kiểm tra xem giá trị có nằm trong danh sách 1, 2, 3, 4 không
+            const config = STATE_CONFIG[value];
+            if (config) {
+                statusLabel.textContent = config.label;
+                statusLabel.className = `text-base sm:text-lg font-bold mt-1 block ${config.textColor}`;
+                
+                statusBadge.textContent = value;
+                statusBadge.className = `w-10 h-10 rounded-full border flex items-center justify-center font-mono font-bold text-lg transition-all duration-300 ${config.badgeBg}`;
 
-    copyEndpointBtn.addEventListener('click', () => {
-      const url = getEndpointUrl();
-      const tempInput = document.createElement('textarea');
-      tempInput.value = url;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast('Đã sao chép đường dẫn', url, 'success');
-      } catch (e) {
-        showToast('Không thể sao chép tự động', 'Vui lòng bôi đen và sao chép thủ công.', 'error');
-      } finally {
-        tempInput.remove();
-      }
-    });
+                // Làm nổi bật nút tương ứng
+                const activeBtn = document.getElementById(`btn-${value}`);
+                if (activeBtn) {
+                    activeBtn.classList.add(...config.ringClass.split(' '));
+                    const checkIcon = activeBtn.querySelector('.active-check');
+                    if (checkIcon) checkIcon.classList.remove('hidden');
+                }
+            } else {
+                // Trường hợp database đang chứa giá trị khác (null hoặc số lạ)
+                statusLabel.textContent = value === null ? "Chưa thiết lập (null)" : `Giá trị không xác định (${value})`;
+                statusLabel.className = "text-base sm:text-lg font-bold text-slate-400 mt-1 block";
+                statusBadge.textContent = value !== null ? value : "-";
+                statusBadge.className = "w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-mono font-bold text-lg text-slate-400";
+            }
+        }
 
-    restoreDefaultUrlBtn.addEventListener('click', () => {
-      firebaseUrlInput.value = DEFAULT_FIREBASE_URL;
-      collapsedUrlPreview.textContent = DEFAULT_FIREBASE_URL;
-      showToast('Đã khôi phục URL mặc định', DEFAULT_FIREBASE_URL, 'info');
-      fetchReceptionStatusGet({ silent: true });
-    });
+        /**
+         * Hàm gửi giá trị (4, 3, 2, 1) lên Firebase bằng phương thức fetch() và PUT
+         */
+        async function sendAlertValue(value) {
+            setLoadingState(true);
+            hideFeedback();
 
-    clearLogsBtn.addEventListener('click', () => {
-      activityLogs.length = 0;
-      renderActivityLogs();
-      showToast('Đã xóa nhật ký', 'Danh sách hoạt động phiên làm việc đã được làm trống.', 'neutral');
-    });
+            try {
+                // Thực hiện HTTP PUT request tới Firebase Realtime Database
+                const response = await fetch(FIREBASE_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(value) // Gửi trực tiếp số nguyên 4, 3, 2, hoặc 1
+                });
 
-    // Phím tắt tiện lợi cho nhân viên lễ tân (1 / Enter = Có khách, 0 / Esc = Không có khách)
-    window.addEventListener('keydown', (e) => {
-      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-      if (activeTag === 'input' || activeTag === 'textarea') return;
+                // Kiểm tra mã trạng thái HTTP (ví dụ lỗi 401/403 nếu Firebase Rules chặn quyền ghi)
+                if (!response.ok) {
+                    let errorDetail = `Mã lỗi HTTP: ${response.status}`;
+                    if (response.status === 401 || response.status === 403) {
+                        errorDetail += " (Firebase từ chối quyền ghi dữ liệu. Vui lòng kiểm tra Database Rules).";
+                    }
+                    throw new Error(errorDetail);
+                }
 
-      if (e.key === '1' || e.key === 'Enter') {
-        e.preventDefault();
-        sendReceptionStatusPut(true);
-      } else if (e.key === '0' || e.key === 'Escape') {
-        e.preventDefault();
-        sendReceptionStatusPut(false);
-      }
-    });
+                // Đọc dữ liệu phản hồi trả về từ Firebase
+                const returnedData = await response.json();
 
-    // Khởi chạy đồng hồ và đọc trạng thái ban đầu từ Firebase
-    window.addEventListener('DOMContentLoaded', () => {
-      updateLiveClock();
-      setInterval(updateLiveClock, 1000);
-      fetchReceptionStatusGet({ silent: true });
-    });
-  </script>
+                // Cập nhật giao diện theo dữ liệu mới
+                updateUIWithState(returnedData);
+
+                const stateName = STATE_CONFIG[returnedData]?.label || returnedData;
+                showFeedback(
+                    'success',
+                    'Cập nhật thành công!',
+                    `Đã gửi giá trị [${returnedData}] (${stateName}) lên Firebase lúc ${getCurrentTimeFormatted()}.`
+                );
+
+            } catch (error) {
+                console.error("Lỗi khi gửi dữ liệu PUT:", error);
+                
+                // Phân loại thông báo lỗi thân thiện
+                let userMessage = error.message;
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    userMessage = "Không thể kết nối đến máy chủ Firebase. Vui lòng kiểm tra kết nối mạng (Wi-Fi/4G) hoặc cấu hình CORS.";
+                }
+
+                showFeedback('error', 'Gửi dữ liệu thất bại', userMessage);
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        /**
+         * Hàm đọc trạng thái hiện tại từ Firebase bằng phương thức fetch() (GET)
+         */
+        async function fetchCurrentState() {
+            setLoadingState(true);
+
+            try {
+                const response = await fetch(FIREBASE_URL, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    let errorDetail = `Mã lỗi HTTP: ${response.status}`;
+                    if (response.status === 401 || response.status === 403) {
+                        errorDetail += " (Firebase từ chối quyền đọc dữ liệu. Vui lòng kiểm tra Database Rules).";
+                    }
+                    throw new Error(errorDetail);
+                }
+
+                const currentData = await response.json();
+                updateUIWithState(currentData);
+
+            } catch (error) {
+                console.error("Lỗi khi đọc dữ liệu GET:", error);
+                document.getElementById('currentStatusLabel').textContent = "Lỗi kết nối dữ liệu";
+                document.getElementById('currentStatusLabel').className = "text-base font-bold text-red-400 mt-1 block";
+
+                let userMessage = error.message;
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    userMessage = "Mất kết nối mạng hoặc trình duyệt chặn truy cập tới Firebase.";
+                }
+
+                showFeedback('error', 'Không thể đồng bộ trạng thái', userMessage);
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        // Tự động đồng bộ trạng thái ngay khi trang web được tải xong
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchCurrentState();
+        });
+    </script>
 </body>
 </html>
